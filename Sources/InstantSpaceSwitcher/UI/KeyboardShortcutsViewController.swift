@@ -91,6 +91,10 @@ final class KeyboardShortcutsViewController: NSViewController {
         identifier: .right, name: "Switch to space on the right", combination: store.rightHotkey,
         isEnabled: store.isEnabled(.right)),
       ShortcutRow(
+        identifier: .previousSpace, name: "Switch to previous space",
+        combination: store.previousSpaceHotkey,
+        isEnabled: store.isEnabled(.previousSpace)),
+      ShortcutRow(
         identifier: .space1, name: "Switch to space 1", combination: store.space1Hotkey,
         isEnabled: store.isEnabled(.space1)),
       ShortcutRow(
@@ -129,6 +133,10 @@ final class KeyboardShortcutsViewController: NSViewController {
       .store(in: &cancellables)
     store.$rightHotkey.receive(on: RunLoop.main).sink { [weak self] _ in self?.loadShortcuts() }
       .store(in: &cancellables)
+    store.$previousSpaceHotkey.receive(on: RunLoop.main).sink { [weak self] _ in
+      self?.loadShortcuts()
+    }
+    .store(in: &cancellables)
     store.$space1Hotkey.receive(on: RunLoop.main).sink { [weak self] _ in self?.loadShortcuts() }
       .store(in: &cancellables)
     store.$space2Hotkey.receive(on: RunLoop.main).sink { [weak self] _ in self?.loadShortcuts() }
@@ -243,6 +251,7 @@ extension KeyboardShortcutsViewController: NSTableViewDelegate {
     switch identifier {
     case .left: defaultCombination = .defaultLeft
     case .right: defaultCombination = .defaultRight
+    case .previousSpace: defaultCombination = .defaultPreviousSpace
     case .space1: defaultCombination = .defaultForSpace(1)
     case .space2: defaultCombination = .defaultForSpace(2)
     case .space3: defaultCombination = .defaultForSpace(3)

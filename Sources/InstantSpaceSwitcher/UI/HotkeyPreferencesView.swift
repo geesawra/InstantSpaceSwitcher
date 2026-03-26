@@ -261,6 +261,8 @@ final class HotkeyPreferencesView: NSView {
       store.update(.defaultLeft, for: .left)
     case .right:
       store.update(.defaultRight, for: .right)
+    case .previousSpace:
+      store.update(.defaultPreviousSpace, for: .previousSpace)
     case .space1:
       store.update(.defaultForSpace(1), for: .space1)
     case .space2:
@@ -303,6 +305,7 @@ extension HotkeyIdentifier {
     switch self {
     case .left: return "Switch Left"
     case .right: return "Switch Right"
+    case .previousSpace: return "Previous Space"
     case .space1: return "Space 1"
     case .space2: return "Space 2"
     case .space3: return "Space 3"

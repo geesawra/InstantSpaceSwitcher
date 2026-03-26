@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var cancellables = Set<AnyCancellable>()
   private var spaceChangeObserver: Any?
   private var appActivationObserver: Any?
+  private var lastKnownSpaceIndex: UInt32?
+  private var previousSpaceIndex: UInt32?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     ensureAccessibilityPermission()
@@ -133,6 +135,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     hotkeyStore.$rightHotkey.receive(on: RunLoop.main).sink { [weak self] in
       self?.registerHotkey(for: .right, combination: $0)
     }.store(in: &cancellables)
+    hotkeyStore.$previousSpaceHotkey.receive(on: RunLoop.main).sink { [weak self] in
+      self?.registerHotkey(for: .previousSpace, combination: $0)
+    }.store(in: &cancellables)
     hotkeyStore.$space1Hotkey.receive(on: RunLoop.main).sink { [weak self] in
       self?.registerHotkey(for: .space1, combination: $0)
     }.store(in: &cancellables)
@@ -188,6 +193,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.performSpaceSwitch(ISSDirectionLeft)
       case .right:
         self.performSpaceSwitch(ISSDirectionRight)
+      case .previousSpace:
+        self.performSpaceSwitchToPrevious()
       case .space1:
         self.performSpaceSwitchToIndex(0)
       case .space2:
@@ -255,9 +262,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     OSDWindow.shared.show(message: "\(index + 1)")
   }
 
+  private func performSpaceSwitchToPrevious() {
+    guard let targetIndex = previousSpaceIndex else {
+      NSSound.beep()
+      return
+    }
+
+    if !iss_switch_to_index(targetIndex) {
+      NSSound.beep()
+      return
+    }
+
+    refreshSpaceInfo()
+    OSDWindow.shared.show(message: "\(targetIndex + 1)")
+  }
+
   private func refreshSpaceInfo() {
     var info = ISSSpaceInfo()
     if iss_get_menubar_space_info(&info) {
+      let oldIndex = lastKnownSpaceIndex
+      if let old = oldIndex, old != info.currentIndex {
+        previousSpaceIndex = old
+      }
+      lastKnownSpaceIndex = info.currentIndex
       menuBarController.updateWithSpaceInfo(info)
     } else {
       menuBarController.updateWithSpaceInfo(nil)

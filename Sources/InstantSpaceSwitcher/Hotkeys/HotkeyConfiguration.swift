@@ -40,6 +40,13 @@ struct HotkeyCombination: Codable, Equatable {
     keyEquivalent: HotkeyCombination.arrowKeyEquivalent(.rightArrow)
   )
 
+  static let defaultPreviousSpace = HotkeyCombination(
+    keyCode: UInt32(kVK_Tab),
+    modifiers: HotkeyCombination.defaultModifierMask,
+    displayKey: "⇥",
+    keyEquivalent: String(Character(UnicodeScalar(NSTabCharacter)!))
+  )
+
   static func defaultForSpace(_ number: Int) -> HotkeyCombination {
     let keyCode: UInt32
     let displayKey: String
@@ -166,6 +173,7 @@ struct HotkeyCombination: Codable, Equatable {
 enum HotkeyIdentifier: String, CaseIterable {
   case left
   case right
+  case previousSpace
   case space1, space2, space3, space4, space5
   case space6, space7, space8, space9, space10
 }
@@ -175,6 +183,7 @@ final class HotkeyStore: ObservableObject {
 
   @Published private(set) var leftHotkey: HotkeyCombination
   @Published private(set) var rightHotkey: HotkeyCombination
+  @Published private(set) var previousSpaceHotkey: HotkeyCombination
   @Published private(set) var space1Hotkey: HotkeyCombination
   @Published private(set) var space2Hotkey: HotkeyCombination
   @Published private(set) var space3Hotkey: HotkeyCombination
@@ -193,6 +202,8 @@ final class HotkeyStore: ObservableObject {
     self.defaults = defaults
     leftHotkey = defaults.hotkey(forKey: DefaultsKey.left.rawValue) ?? .defaultLeft
     rightHotkey = defaults.hotkey(forKey: DefaultsKey.right.rawValue) ?? .defaultRight
+    previousSpaceHotkey =
+      defaults.hotkey(forKey: DefaultsKey.previousSpace.rawValue) ?? .defaultPreviousSpace
     space1Hotkey = defaults.hotkey(forKey: DefaultsKey.space1.rawValue) ?? .defaultForSpace(1)
     space2Hotkey = defaults.hotkey(forKey: DefaultsKey.space2.rawValue) ?? .defaultForSpace(2)
     space3Hotkey = defaults.hotkey(forKey: DefaultsKey.space3.rawValue) ?? .defaultForSpace(3)
@@ -220,6 +231,10 @@ final class HotkeyStore: ObservableObject {
       guard combination != rightHotkey else { return }
       rightHotkey = combination
       defaults.setHotkey(combination, forKey: DefaultsKey.right.rawValue)
+    case .previousSpace:
+      guard combination != previousSpaceHotkey else { return }
+      previousSpaceHotkey = combination
+      defaults.setHotkey(combination, forKey: DefaultsKey.previousSpace.rawValue)
     case .space1:
       guard combination != space1Hotkey else { return }
       space1Hotkey = combination
@@ -266,6 +281,7 @@ final class HotkeyStore: ObservableObject {
   func resetToDefaults() {
     leftHotkey = .defaultLeft
     rightHotkey = .defaultRight
+    previousSpaceHotkey = .defaultPreviousSpace
     space1Hotkey = .defaultForSpace(1)
     space2Hotkey = .defaultForSpace(2)
     space3Hotkey = .defaultForSpace(3)
@@ -279,6 +295,7 @@ final class HotkeyStore: ObservableObject {
 
     defaults.setHotkey(leftHotkey, forKey: DefaultsKey.left.rawValue)
     defaults.setHotkey(rightHotkey, forKey: DefaultsKey.right.rawValue)
+    defaults.setHotkey(previousSpaceHotkey, forKey: DefaultsKey.previousSpace.rawValue)
     defaults.setHotkey(space1Hotkey, forKey: DefaultsKey.space1.rawValue)
     defaults.setHotkey(space2Hotkey, forKey: DefaultsKey.space2.rawValue)
     defaults.setHotkey(space3Hotkey, forKey: DefaultsKey.space3.rawValue)
@@ -295,6 +312,7 @@ final class HotkeyStore: ObservableObject {
     switch identifier {
     case .left: return leftHotkey
     case .right: return rightHotkey
+    case .previousSpace: return previousSpaceHotkey
     case .space1: return space1Hotkey
     case .space2: return space2Hotkey
     case .space3: return space3Hotkey
@@ -321,6 +339,7 @@ final class HotkeyStore: ObservableObject {
   private enum DefaultsKey: String {
     case left = "hotkey.left"
     case right = "hotkey.right"
+    case previousSpace = "hotkey.previousSpace"
     case space1 = "hotkey.space1"
     case space2 = "hotkey.space2"
     case space3 = "hotkey.space3"
